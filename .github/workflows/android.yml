@@ -37,14 +37,17 @@ jobs:
         run: npm run build:native && npx cap sync android
 
       - name: Ключ подписи
+        id: key
         env:
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
         run: |
           if [ -z "$ANDROID_KEYSTORE" ]; then
-            echo "::error title=Нет ключа подписи::Добавьте секрет ANDROID_KEYSTORE: Settings → Secrets and variables → Actions → New repository secret."
-            exit 1
+            echo "::warning title=Нет ключа подписи::Добавьте секрет ANDROID_KEYSTORE (Settings → Secrets and variables → Actions). Сейчас проект только проверяется на сборку, APK не публикуется."
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$ANDROID_KEYSTORE" | tr -d ' \r\n' | base64 -d > android/app/release.jks
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "$ANDROID_KEYSTORE" | base64 -d > android/app/release.jks
 
       - name: Сборка APK
         env:
@@ -54,6 +57,7 @@ jobs:
           cd android && ./gradlew assembleRelease --no-daemon -PappVersionCode=${{ github.run_number }}
 
       - name: Публикация в Releases
+        if: steps.key.outputs.has_key == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
