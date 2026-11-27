@@ -896,7 +896,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
 if(!hadLocal)lsSave();
 show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview');
 if(NATIVE){notifPerm(false).then(p=>{nState=p;render();syncNotifs()})}
-if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!NATIVE&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
