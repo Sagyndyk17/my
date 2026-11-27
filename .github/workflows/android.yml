@@ -1,0 +1,64 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Зависимости
+        run: npm ci
+
+      - name: Веб-часть в проект Android
+        run: npm run build:native && npx cap sync android
+
+      - name: Ключ подписи
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "::error title=Нет ключа подписи::Добавьте секрет ANDROID_KEYSTORE: Settings → Secrets and variables → Actions → New repository secret."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE" | base64 -d > android/app/release.jks
+
+      - name: Сборка APK
+        env:
+          KEYSTORE_PASSWORD: moirashody-keystore
+        run: |
+          chmod +x android/gradlew
+          cd android && ./gradlew assembleRelease --no-daemon -PappVersionCode=${{ github.run_number }}
+
+      - name: Публикация в Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk moi-rashody.apk
+          gh release create "v1.0.${{ github.run_number }}" moi-rashody.apk \
+            --title "Мои расходы 1.0.${{ github.run_number }}" \
+            --notes "Приложение для Android. Скачайте moi-rashody.apk на телефон и откройте файл, чтобы установить или обновить." \
+            --latest

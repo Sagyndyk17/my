@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Мои расходы</string>
+    <string name="title_activity_main">Мои расходы</string>
+    <string name="package_name">kz.moirashody.app</string>
+    <string name="custom_url_scheme">kz.moirashody.app</string>
+</resources>

@@ -1,0 +1,9 @@
+{
+  "appId": "kz.moirashody.app",
+  "appName": "Мои расходы",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_pay", "iconColor": "#4fb3e8" },
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover" }
+  }
+}
