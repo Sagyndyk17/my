@@ -149,6 +149,8 @@ h2{font-size:20px;font-weight:600;margin:0;line-height:1.25}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;white-space:nowrap}
 .chip .ic{width:18px;height:18px}
+.ltr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.8px solid currentColor;font:700 12px/1 Onest,Inter,sans-serif}
+.chip .ltr{width:18px;height:18px;font-size:10px;border-width:1.5px}
 .chip.on{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
 .filt{margin:16px 0 2px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .filt::-webkit-scrollbar{display:none}
@@ -359,21 +361,33 @@ const IC={
   bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  lunch:'<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3M7.5 3v18"/><path d="M18 21V3c-2.2 1.6-3.5 4.3-3.5 7.5V13H18"/>',
+  bus:'<rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 17.5V20.5M16 17.5V20.5"/><circle cx="8" cy="14.3" r="1" fill="currentColor"/><circle cx="16" cy="14.3" r="1" fill="currentColor"/>',
+  taxi:'<path d="M4 16.5v-3.5l2-5h12l2 5v3.5z"/><path d="M4 13h16M10 8V5h4v3"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
+  box:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
+  bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
+  pill:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
   copy:'<rect x="8" y="8" width="12.5" height="12.5" rx="2"/><path d="M16 8V5.5A2 2 0 0 0 14 3.5H5.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H8"/>'
 };
-const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[own(IC,k)?k:'dots']}</svg>`;
+const ic=k=>typeof k==='string'&&k.startsWith('L:')?`<span class="ic ltr" aria-hidden="true">${esc(k.slice(2,3))}</span>`:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[own(IC,k)?k:'dots']}</svg>`;
 const ibox=k=>`<span class="ib">${ic(k)}</span>`;
 const ICN={bolt:'Электричество',drop:'Вода',flame:'Огонь, газ',heat:'Отопление',wifi:'Интернет',phone:'Телефон',home:'Дом',bin:'Мусор',tv:'ТВ',card:'Карта',car:'Авто',shield:'Страховка',book:'Учёба',kid:'Дети',dots:'Другое'};
 const FICONS=Object.keys(ICN);
 
 const CATS=[
-  {k:'food',n:'Продукты',i:'cart'},{k:'cafe',n:'Кафе и доставка',i:'cup'},{k:'car',n:'Транспорт и авто',i:'car'},
-  {k:'health',n:'Здоровье',i:'heart'},{k:'clothes',n:'Одежда',i:'shirt'},{k:'home',n:'Дом и быт',i:'home'},
-  {k:'kids',n:'Дети',i:'kid'},{k:'fun',n:'Развлечения',i:'fun'},{k:'gift',n:'Подарки',i:'gift'},
-  {k:'edu',n:'Учёба',i:'book'},{k:'other',n:'Другое',i:'dots'}
+  {k:'food',n:'Продукты',i:'cart'},{k:'lunch',n:'Обед на работе',i:'lunch'},{k:'transit',n:'Проезд',i:'bus'},
+  {k:'taxi',n:'Такси',i:'taxi'},{k:'online',n:'Онлайн заказы',i:'box'},{k:'fun',n:'Развлечения',i:'fun'},
+  {k:'shop',n:'Покупки',i:'bag'},{k:'pharm',n:'Аптека',i:'pill'},{k:'mom',n:'Затраты на маму',i:'L:М'},
+  {k:'dad',n:'Затраты на папу',i:'L:П'},{k:'nurlan',n:'Затраты на Нурлана',i:'L:Н'},{k:'other',n:'Другое',i:'dots'}
 ];
-const CAT={};CATS.forEach(c=>{CAT[c.k]=c});
-const catOf=k=>own(CAT,k)?CAT[k]:CAT.other;
+/* прежние категории: старые записи показываются с ними, в выборе их нет */
+const OLD_CATS=[
+  {k:'cafe',n:'Кафе и доставка',i:'cup'},{k:'car',n:'Транспорт и авто',i:'car'},{k:'health',n:'Здоровье',i:'heart'},
+  {k:'clothes',n:'Одежда',i:'shirt'},{k:'home',n:'Дом и быт',i:'home'},{k:'kids',n:'Дети',i:'kid'},
+  {k:'gift',n:'Подарки',i:'gift'},{k:'edu',n:'Учёба',i:'book'}
+];
+const CAT={},OLD={};CATS.forEach(c=>{CAT[c.k]=c});OLD_CATS.forEach(c=>{OLD[c.k]=c});
+const catOf=k=>own(CAT,k)?CAT[k]:own(OLD,k)?OLD[k]:CAT.other;
 const PRESETS=[
   {n:'Электроэнергия',i:'bolt',d:25},{n:'Холодная вода',i:'drop',d:25},{n:'Горячая вода',i:'flame',d:25},
   {n:'Отопление',i:'heat',d:25},{n:'Газ',i:'flame',d:25},{n:'Вывоз мусора',i:'bin',d:25},
@@ -389,8 +403,8 @@ const normS=s=>({cur:s&&CURS.includes(s.cur)?s.cur:'₸',intro:s&&s.intro?1:0,li
 function okLim(v){return +v>0&&+v<1e10?Math.round(+v*100)/100:null}
 const normF=a=>Array.isArray(a)?a.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string').map(f=>({id:f.id.slice(0,40),name:f.name.slice(0,60),icon:own(IC,f.icon)?f.icon:'dots',day:Math.min(31,Math.max(1,parseInt(f.day)||1)),amount:+f.amount>0?+f.amount:null,startYm:ymRe.test(f.startYm)?f.startYm:null,endYm:ymRe.test(f.endYm)?f.endYm:null})):[];
 const normM=v=>({
-  exp:Array.isArray(v&&v.exp)?v.exp.filter(e=>e&&typeof e.id==='string'&&+e.amt>0&&dRe.test(e.date)).map(e=>({id:e.id.slice(0,40),amt:+e.amt,cat:own(CAT,e.cat)?e.cat:'other',note:typeof e.note==='string'?e.note.slice(0,120):'',date:e.date})):[],
-  paid:v&&v.paid&&typeof v.paid==='object'&&!Array.isArray(v.paid)?Object.fromEntries(Object.entries(v.paid).filter(([,p])=>p&&+p.amt>0).map(([k,p])=>[k,{amt:+p.amt,date:dRe.test(p.date)?p.date:'',name:typeof p.name==='string'?p.name.slice(0,60):'',icon:own(IC,p.icon)?p.icon:'dots'}])):{}
+  exp:Array.isArray(v&&v.exp)?v.exp.filter(e=>e&&typeof e.id==='string'&&+e.amt>0&&dRe.test(e.date)).map(e=>({id:e.id.slice(0,40),amt:+e.amt,cat:own(CAT,e.cat)||own(OLD,e.cat)?e.cat:'other',note:typeof e.note==='string'?e.note.slice(0,120):'',date:e.date})):[],
+  paid:v&&v.paid&&typeof v.paid==='object'&&!Array.isArray(v.paid)?Object.fromEntries(Object.entries(v.paid).filter(([,p])=>p&&+p.amt>0).map(([k,p])=>[k,{amt:+p.amt,date:dRe.test(p.date)?p.date:'',name:typeof p.name==='string'?p.name.slice(0,60):'',icon:own(IC,p.icon)?p.icon:'dots',note:typeof p.note==='string'?p.note.slice(0,120):''}])):{}
 });
 function defaults(){
   const c=curYm();
@@ -469,9 +483,10 @@ async function syncNotifs(){
   }catch(e){console.warn('notifications',e)}
 }
 function backupText(){return JSON.stringify({app:'moi-rashody',v:1,exported:new Date().toISOString(),settings:S.settings,fixed:S.fixed,months:S.months})}
+function b64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
 async function saveFile(name,mime,text){
   if(NATIVE&&NB&&NB.Filesystem&&NB.Share){
-    try{const r=await NB.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8',recursive:true});await NB.Share.share({title:name,files:[r.uri]});return true}
+    try{const bin=text instanceof Uint8Array,r=await NB.Filesystem.writeFile(bin?{path:name,data:b64(text),directory:'CACHE',recursive:true}:{path:name,data:text,directory:'CACHE',encoding:'utf8',recursive:true});await NB.Share.share({title:name,files:[r.uri]});return true}
     catch(e){if(/cancel/i.test(String(e&&(e.message||e))))return false;toast('Не получилось сохранить файл');return false}
   }
   const blob=new Blob([text],{type:mime});
@@ -662,7 +677,7 @@ R.stats=()=>{
   <div class="set"><span class="lbl">Даты и суммы постоянных платежей</span><div class="acts"><button type="button" class="btn sm" data-act="dates">${ic('cal')}Изменить</button>${NATIVE?'':`<button type="button" class="btn sm" data-act="remind">${ic('bell')}Напоминания на телефон</button>`}</div></div>
   ${NATIVE?notifSettings():''}
   <div class="set"><span class="lbl">Валюта</span><div class="chips">${CURS.map(x=>`<button type="button" class="chip ${x===S.settings.cur?'on':''}" aria-pressed="${x===S.settings.cur}" data-cur="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
-  <div class="set"><span class="lbl">Выгрузка для Excel</span><div class="acts"><button type="button" class="btn sm" data-exp="month">CSV за ${MN[mNo(ym)].toLowerCase()}</button><button type="button" class="btn sm" data-exp="all">CSV за всё время</button></div></div>
+  <div class="set"><span class="lbl">Выгрузка в Excel</span><div class="acts"><button type="button" class="btn sm" data-exp="month">Excel за ${MN[mNo(ym)].toLowerCase()}</button><button type="button" class="btn sm" data-exp="all">Excel за всё время</button></div></div>
   <div class="set"><span class="lbl">Резервная копия</span><p>Данные хранятся только в этом телефоне.${S.settings.lastBackup?' Последняя копия — '+esc(dShort(S.settings.lastBackup))+' '+S.settings.lastBackup.slice(0,4)+'.':' Копий ещё не было.'}</p><div class="acts"><button type="button" class="btn sm" data-act="backup">Сохранить копию</button><button type="button" class="btn sm" data-act="import">Восстановить</button></div></div>
   ${NATIVE?'':`<div class="set"><span class="lbl">Установить на телефон</span><p>${IS_IOS?'Safari → «Поделиться» → «На экран „Домой“». Иконка будет открывать приложение, оно работает и без интернета.':'Для Android есть отдельное приложение с уведомлениями о платежах.'}</p>${IS_IOS?'':`<div class="acts"><a class="btn sm" href="${APK_URL}">Скачать для Android (.apk)</a></div>`}</div>`}
 </section>`;
@@ -702,11 +717,11 @@ function openPay(fid){
   if(!f&&!p)return;
   const name=f?f.name:p.name||'Платёж',icon=f?f.icon:p.icon;
   const est=p?p.amt:estimate(f,k),fromLast=!p&&!f.amount&&est;
-  openSheet(`<form id="pf" novalidate>${head(name)}<p class="hint">${p?'Оплачено':'Оплата'} за ${esc(ymLow(k))}${fromLast?' · подставлена прошлая сумма':''}</p>${amtField('pA',est)}<label class="fld"><span>Дата оплаты</span><input class="inp" type="date" id="pD" value="${esc(p&&p.date||defDate(k))}"></label><div class="acts"><button class="btn primary" type="submit">${p?'Сохранить':'Отметить оплаченным'}</button>${p?'<button class="btn ghost danger" type="button" id="pU">Отменить оплату</button>':''}</div></form>`,'Оплата: '+name);
+  openSheet(`<form id="pf" novalidate>${head(name)}<p class="hint">${p?'Оплачено':'Оплата'} за ${esc(ymLow(k))}${fromLast?' · подставлена прошлая сумма':''}</p>${amtField('pA',est)}<label class="fld"><span>Дата оплаты</span><input class="inp" type="date" id="pD" value="${esc(p&&p.date||defDate(k))}"></label><label class="fld"><span>Комментарий</span><input class="inp" id="pN" maxlength="120" autocomplete="off" placeholder="Например, оплатил через Kaspi" value="${esc(p&&p.note||'')}"></label><div class="acts"><button class="btn primary" type="submit">${p?'Сохранить':'Отметить оплаченным'}</button>${p?'<button class="btn ghost danger" type="button" id="pU">Отменить оплату</button>':''}</div></form>`,'Оплата: '+name);
   const A=$('#pA');
   $('#pf').addEventListener('submit',e=>{
     e.preventDefault();const a=parseAmt(A.value);if(!a)return fieldErr(A,'Введите сумму по квитанции');
-    const d=$('#pD').value,b4=totals(k).f;M(k).paid[fid]={amt:a,date:dRe.test(d)?d:defDate(k),name,icon};
+    const d=$('#pD').value,b4=totals(k).f;M(k).paid[fid]={amt:a,date:dRe.test(d)?d:defDate(k),name,icon,note:$('#pN').value.trim().slice(0,120)};
     persist('m-'+k);closeSheet();render();toast(p?'Сохранено':name+': оплачено '+money(a),null,limitNote('f',b4,totals(k).f));
   });
   if(p)$('#pU').addEventListener('click',()=>{const old=M(k).paid[fid];delete M(k).paid[fid];persist('m-'+k);closeSheet();render();toast('Оплата отменена',()=>{M(k).paid[fid]=old;persist('m-'+k);render()})});
@@ -716,7 +731,7 @@ function openExp(eid){
   const k=ym,e=eid?getM(k).exp.find(x=>x.id===eid):null;
   if(eid&&!e)return;
   let cat=e?e.cat:lastCat;
-  openSheet(`<form id="ef" novalidate>${head(e?'Расход':'Новый расход')}${amtField('eA',e&&e.amt)}<div class="fld"><span>Категория</span><div class="chips" role="radiogroup" aria-label="Категория">${CATS.map(c=>`<button type="button" class="chip ${c.k===cat?'on':''}" role="radio" aria-checked="${c.k===cat}" data-c="${c.k}">${ic(c.i)}<span>${c.n}</span></button>`).join('')}</div></div><label class="fld"><span>Комментарий</span><input class="inp" id="eN" maxlength="120" autocomplete="off" placeholder="Например, продукты на неделю" value="${esc(e?e.note:'')}"></label><label class="fld"><span>Дата</span><input class="inp" type="date" id="eD" value="${esc(e?e.date:defDate(k))}"></label><div class="acts"><button class="btn primary" type="submit">${e?'Сохранить':'Добавить'}</button>${e?'<button class="btn ghost danger" type="button" id="eX">Удалить</button>':''}</div></form>`,e?'Расход':'Новый расход');
+  openSheet(`<form id="ef" novalidate>${head(e?'Расход':'Новый расход')}${amtField('eA',e&&e.amt)}<div class="fld"><span>Категория</span><div class="chips" role="radiogroup" aria-label="Категория">${(e&&own(OLD,e.cat)?[...CATS,OLD[e.cat]]:CATS).map(c=>`<button type="button" class="chip ${c.k===cat?'on':''}" role="radio" aria-checked="${c.k===cat}" data-c="${c.k}">${ic(c.i)}<span>${c.n}</span></button>`).join('')}</div></div><label class="fld"><span>Комментарий</span><input class="inp" id="eN" maxlength="120" autocomplete="off" placeholder="Например, Magnum на неделю" value="${esc(e?e.note:'')}"></label><label class="fld"><span>Дата</span><input class="inp" type="date" id="eD" value="${esc(e?e.date:defDate(k))}"></label><div class="acts"><button class="btn primary" type="submit">${e?'Сохранить':'Добавить'}</button>${e?'<button class="btn ghost danger" type="button" id="eX">Удалить</button>':''}</div></form>`,e?'Расход':'Новый расход');
   sh.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;sh.querySelectorAll('[data-c]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}));
   const A=$('#eA');
   $('#ef').addEventListener('submit',ev=>{
@@ -843,6 +858,88 @@ function toast(msg,undo,note){
   if(undo)tEl.querySelector('button').addEventListener('click',()=>{undo();hideT()});
   tT=setTimeout(hideT,undo?6000:note?5000:2600);
 }
+/* ---------- Excel (.xlsx): книга собирается прямо в телефоне ---------- */
+const XE=t=>String(t==null?'':t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colL=i=>{let r='';i++;while(i>0){const m=(i-1)%26;r=String.fromCharCode(65+m)+r;i=Math.floor((i-1)/26)}return r};
+const xDate=d=>{const[y,m,dd]=d.split('-').map(Number);return(Date.UTC(y,m-1,dd)-Date.UTC(1899,11,30))/864e5};
+function xSheet(rows,widths,o){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"'+(o.first?' tabSelected="1"':'')+'><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>';
+  rows.forEach((r,ri)=>{
+    x+='<row r="'+(ri+1)+'">';
+    r.forEach((c,ci)=>{
+      if(!c)return;const ref=colL(ci)+(ri+1),st=c.s?' s="'+c.s+'"':'';
+      if(c.f)x+='<c r="'+ref+'"'+st+'><f>'+XE(c.f)+'</f><v>'+(+c.v||0)+'</v></c>';
+      else if(c.t==='s')x+='<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+XE(c.v)+'</t></is></c>';
+      else x+='<c r="'+ref+'"'+st+'><v>'+(+c.v||0)+'</v></c>';
+    });
+    x+='</row>';
+  });
+  return x+'</sheetData>'+(o.filter?'<autoFilter ref="'+o.filter+'"/>':'')+'</worksheet>';
+}
+function zipStore(files){
+  const enc=new TextEncoder(),T=zipStore.t||(zipStore.t=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})());
+  const crc=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=T[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+  const now=new Date(),dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate(),tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+  const parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),d=enc.encode(f.data),c=crc(d);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+    h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);
+    ch.setUint32(16,c,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length;
+  }
+  const cs=cen.reduce((t,a)=>t+a.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((t,a)=>t+a.length,0));let q=0;
+  for(const a of all){out.set(a,q);q+=a.length}
+  return out;
+}
+function buildXlsx(keys){
+  const cur=S.settings.cur,rec=[];
+  for(const k of keys){
+    const m=getM(k);
+    for(const[id,p]of Object.entries(m.paid)){const f=S.fixed.find(x=>x.id===id);rec.push({d:dRe.test(p.date)?p.date:k+'-01',k,t:'Постоянный',c:f?f.name:p.name||'Платёж',n:p.note||'',a:p.amt})}
+    for(const e of m.exp)rec.push({d:e.date,k,t:'Разовый',c:catOf(e.cat).n,n:e.note||'',a:e.amt});
+  }
+  rec.sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t));
+  const Sx=(v,st)=>({t:'s',v,s:st}),Nx=(v,st)=>({t:'n',v,s:st}),tot=rec.reduce((t,r)=>t+r.a,0);
+  const frac=rec.some(r=>Math.round(r.a)!==r.a);
+  /* 1. все записи */
+  const r1=[[Sx('Дата',1),Sx('Месяц',1),Sx('Тип',1),Sx('Категория / платёж',1),Sx('Комментарий',1),Sx('Сумма, '+cur,1)]];
+  rec.forEach(r=>r1.push([Nx(xDate(r.d),3),Sx(ymLabel(r.k)),Sx(r.t),Sx(r.c),Sx(r.n),Nx(r.a,2)]));
+  const last1=r1.length;
+  r1.push([],[null,null,null,null,Sx('Итого',5),{f:'SUBTOTAL(9,F2:F'+Math.max(2,last1)+')',v:tot,s:4}]);
+  /* 2. по месяцам */
+  const L1=S.settings.limF,L2=S.settings.limO;
+  const h2=[Sx('Месяц',1),Sx('Постоянные, '+cur,1),Sx('Разовые, '+cur,1),Sx('Всего, '+cur,1)];
+  if(L1)h2.push(Sx('Лимит на постоянные',1));if(L2)h2.push(Sx('Лимит на разовые',1));
+  const r2=[h2],mk=keys.filter(k=>totals(k).t>0);
+  (mk.length?mk:keys).forEach(k=>{const T=totals(k),row=[Sx(ymLabel(k)),Nx(T.f,2),Nx(T.o,2),Nx(T.t,2)];if(L1)row.push(Nx(L1,2));if(L2)row.push(Nx(L2,2));r2.push(row)});
+  const last2=r2.length,sumT=(mk.length?mk:keys).reduce((t,k)=>{const T=totals(k);t.f+=T.f;t.o+=T.o;return t},{f:0,o:0});
+  if(last2>2)r2.push([],[Sx('Итого',5),{f:'SUM(B2:B'+last2+')',v:sumT.f,s:4},{f:'SUM(C2:C'+last2+')',v:sumT.o,s:4},{f:'SUM(D2:D'+last2+')',v:sumT.f+sumT.o,s:4}]);
+  /* 3. по категориям */
+  const agg={};rec.forEach(r=>{const key=r.t+'|'+r.c;(agg[key]||(agg[key]={t:r.t,c:r.c,a:0})).a+=r.a});
+  const r3=[[Sx('Категория / платёж',1),Sx('Тип',1),Sx('Сумма, '+cur,1),Sx('Доля',1)]];
+  Object.values(agg).sort((a,b)=>b.a-a.a).forEach(g=>r3.push([Sx(g.c),Sx(g.t),Nx(g.a,2),Nx(tot?g.a/tot:0,6)]));
+  const names=['Все записи','По месяцам','По категориям'];
+  const sheets=[
+    xSheet(r1,[12,16,12,26,36,14],{first:1,filter:'A1:F'+last1}),
+    xSheet(r2,[18,18,16,16,20,18],{}),
+    xSheet(r3,[28,14,16,10],{filter:'A1:D'+r3.length})
+  ];
+  const nf=frac?'#,##0.00':'#,##0';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="'+nf+'"/><numFmt numFmtId="165" formatCode="dd.mm.yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEFFA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((n,i)=>'<sheet name="'+XE(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'Все записи\'!$A$1:$F$'+last1+'</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="2" hidden="1">\'По категориям\'!$A$1:$D$'+r3.length+'</definedName></definedNames></workbook>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+names.map((n,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(names.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+names.map((n,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const root='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  return zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:root},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:rels},{name:'xl/styles.xml',data:styles},...sheets.map((x,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:x}))]);
+}
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 function table(keys){
   const rows=[['Дата','Месяц','Тип','Статья','Комментарий','Сумма','Валюта']];
   for(const k of keys){
@@ -854,8 +951,7 @@ function table(keys){
 }
 function exportCsv(scope){
   const keys=scope==='all'?Object.keys(S.months).sort():[ym];
-  const csv='\ufeff'+table(keys).map(r=>r.map(s=>/[";\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s).join(';')).join('\r\n');
-  saveFile(scope==='all'?'moi-rashody-vse.csv':'moi-rashody-'+ym+'.csv','text/csv',csv).then(ok=>{if(ok&&!matchMedia('(pointer:coarse)').matches)toast('Файл сохранён')});
+  saveFile(scope==='all'?'moi-rashody-vse.xlsx':'moi-rashody-'+ym+'.xlsx',XLSX_MIME,buildXlsx(keys)).then(ok=>{if(ok&&!matchMedia('(pointer:coarse)').matches)toast('Файл сохранён')});
 }
 
 /* ---------- события ---------- */
